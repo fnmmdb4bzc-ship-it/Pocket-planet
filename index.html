@@ -199,7 +199,7 @@ function topper(i,P,y){ // returns [behind, front], origin at the crown
 let uid=0;
 function creature(g,stage=4,mood='ok'){
   const P=PAL[g.c],B=BOD[stage<2?0:g.b],[b,s,l,t]=P,id='c'+(uid++),y=B[1],f=B[2],k=[0,.58,.76,.9,1][stage];
-  const [bk,fr]=stage<2?['',`<path d="M0 4Q-2 -8 7 -9" fill="none" ${O}/>`]:topper(g.t,P,y),ts=stage===2?.78:1;
+  const [bk,fr]=topper(g.t,P,y),ts=stage===1?.62:stage===2?.78:1;
   const wide=g.e===5?18:13,L=60-wide,R=60+wide,e2=fn=>fn(L,-1)+fn(R,1);
   let eyes='',mouth,marks='';
   if(mood==='sleep')eyes=e2(x=>`<path d="M${x-6} ${f}q6 5 12 0" fill="none" ${O}/>`);
@@ -693,7 +693,7 @@ function gFly(){let y=0,vy=0,pipes=[],score=0,live=true,go=false,raf=0,prev=0,ne
 let LK=null;
 function lookSheet(){const p=find(LK?.id);if(!p)return;const g=LK.g,row=(k,n,lab)=>`<div class="lkrow"><button class="x" data-a="lk:${k}:-1" aria-label="Previous ${lab}">${arw('l')}</button><span><b>${lab}</b><small>${g[k]+1} of ${n}</small></span><button class="x" data-a="lk:${k}:1" aria-label="Next ${lab}">${arw('r')}</button></div>`;
   sheet('Change '+esc(p.n)+"'s looks",`<div class="row" style="justify-content:center;gap:14px">${p.st<4?`<div style="text-align:center"><div class="lkpic" style="background:${FAM[famOf(g)].c};width:110px">${p.st===1?`<svg viewBox="18 30 84 86" aria-hidden="true">${creature(g,1,'ok')}</svg>`:svg(creature(g,p.st,'ok'))}</div><small class="mute">Now</small></div>`:''}<div style="text-align:center"><div class="lkpic" style="background:${FAM[famOf(g)].c};width:${p.st<4?150:170}px">${svg(creature(g,4,'ok'))}</div><small class="mute">${p.st<4?'Grown up':''}</small></div></div>${row('c',12,'Colour')}${row('t',12,'Hat')}${row('e',6,'Eyes')}${row('m',6,'Pattern')}${row('b',6,'Shape')}
-  <div class="row"><button class="btn" data-a="lksave">Save new look</button><button class="btn alt" data-a="lkundo">Undo changes</button></div><p class="mute">Changing looks is free. Babies take after the new look.${p.st<2?' A baby shows its new colour and eyes straight away. Its hat and shape appear when it grows into a child, and its pattern when it is a teen.':p.st<3?' Its pattern shows fully once it is a teen.':''}</p>`)}
+  <div class="row"><button class="btn" data-a="lksave">Save new look</button><button class="btn alt" data-a="lkundo">Undo changes</button></div><p class="mute">Changing looks is free. Babies take after the new look.${p.st<2?' A baby shows its new colour, eyes and hat straight away. Its shape appears when it grows into a child, and its pattern when it is a teen.':p.st<3?' Its pattern shows fully once it is a teen.':''}</p>`)}
 /* ---------- actions ---------- */
 const spend=n=>{if(S.coins<n){tone(NO);toast('Not enough coins. Play a game to earn some');return false}S.coins-=n;return true};
 const addEgg=g=>{const p=mkPet(g);S.care.push(p);cur=S.care.length-1;tab='home';return p};
