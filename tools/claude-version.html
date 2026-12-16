@@ -196,7 +196,7 @@ function creature(g,stage=4,mood='ok'){
   const wide=g.e===5?18:13,L=60-wide,R=60+wide,e2=fn=>fn(L,-1)+fn(R,1);
   let eyes='',mouth,marks='';
   if(mood==='sleep')eyes=e2(x=>`<path d="M${x-6} ${f}q6 5 12 0" fill="none" ${O}/>`);
-  else if(mood==='happy'||g.e===4)eyes=e2(x=>`<path d="M${x-6} ${f+2}q6 -9 12 0" fill="none" ${O}/>`);
+  else if(g.e===4&&mood!=='sick')eyes=e2(x=>`<path d="M${x-6} ${f+2}q6 -9 12 0" fill="none" ${O}/>`);
   else if(mood==='sick')eyes=e2(x=>`<path d="M${x-5} ${f-4}l10 8M${x+5} ${f-4}l-10 8" fill="none" ${O}/>`);
   else if(g.e===0)eyes=e2(x=>`<circle cx="${x}" cy="${f}" r="4.5" fill="${INK}"/>`);
   else if(g.e===1)eyes=e2(x=>`<ellipse cx="${x}" cy="${f}" rx="5" ry="8" fill="${INK}"/><circle cx="${x+1.5}" cy="${f-3.5}" r="2.3" fill="#fff"/>`);
@@ -730,7 +730,7 @@ reset(){sheet('Start over?','<p>All your pets, coins and your planet will be cle
 looks(id){const p=find(id);if(!p||p.st===0)return;LK={id,g:{...p.g},o:{...p.g}};lookSheet()},
 lk(v){if(!LK)return;const [k,d]=v.split(':'),n={c:12,t:12,e:6,m:6,b:6}[k];if(!n)return;LK.g[k]=(LK.g[k]+ +d+n)%n;tone([500+rnd(200)],.04);lookSheet();return 'quiet'},
 lkundo(){if(LK){LK.g={...LK.o};lookSheet()}return 'quiet'},
-lksave(){const p=find(LK?.id);if(p){p.g=normG(LK.g);tone(YAY);toast(p.n+' looks great')}LK=null;shut()},
+lksave(){const p=find(LK?.id),g=LK&&{...LK.g};LK=null;shut();if(!p||!g)return;p.g=normG(g);tone(YAY);const i=S.care.indexOf(p);if(i>=0){cur=i;tab='home';p.nap=false;act(p,'happy',4500)}toast(p.n+' woke up to show off the new look')},
 resetyes(){const o=S.id;S=blank();S.replaces=o;news=[];cur=0;tab='home';sig='';shut()}};
 document.addEventListener('click',e=>{if(!S)return;const pad=e.target.closest('[data-pad]'),cd=e.target.closest('[data-card]');if(pad)return game?.pad?.(+pad.dataset.pad);const cup=e.target.closest('[data-cup]');if(cup)return game?.cup?.(+cup.dataset.cup);if(cd)return game?.card?.(+cd.dataset.card);
   if(e.target.id==='veil')return shut();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const i=b.dataset.a.indexOf(':'),k=i<0?b.dataset.a:b.dataset.a.slice(0,i),v=i<0?undefined:b.dataset.a.slice(i+1);
