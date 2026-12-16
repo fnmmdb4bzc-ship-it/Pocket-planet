@@ -327,7 +327,7 @@ function step(t,dt){const h=dt/H;S.gift=Math.min(S.home.length*16,S.gift+S.home.
 function catchUp(){const now=Date.now();if(S.paused||now<S.last){S.last=now;return 0}const gap=now-S.last;let t=Math.max(S.last,now-60*24*H);while(t<now){const d=Math.min(now-t,t<now-2*H?10*MIN:MIN);step(t,d);t+=d}S.last=now;cur=Math.min(cur,Math.max(0,S.care.length-1));return gap}
 
 /* ---------- sound and small effects ---------- */
-let ac=null;function tone(fs,d=.11){if(!S?.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*d;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+d*1.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d*1.7)})}catch(e){}}
+let gk='',ac=null;function tone(fs,d=.11){if(!S?.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*d;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+d*1.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d*1.7)})}catch(e){}}
 const YAY=[523,659,784],POP=[440,587],NO=[260,208];
 let tt=0;function toast(m){$('#toast').textContent=m;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),2400)}
 function fly(html,n=5){const s=$('#scene');if(!s||calm)return;for(let i=0;i<n;i++){const e=document.createElement('div');e.className='fly';e.innerHTML=html;e.style.left=30+rnd(40)+'%';e.style.bottom=22+rnd(30)+'%';e.style.animationDelay=i*.08+'s';s.append(e);setTimeout(()=>e.remove(),1700)}}
@@ -437,7 +437,7 @@ function settings(){const hr=(a,b,v)=>Array.from({length:b-a+1},(_,i)=>`<option 
   <h3>Your saved game</h3><p class="mute">${status||'Checking the online copy'}</p><div class="row"><button class="btn alt" data-a="copy">Copy a backup code</button><button class="btn alt" data-a="restore">Use a backup code</button><button class="btn alt" data-a="reset">Start over</button></div>`)}
 
 /* ---------- mini games ---------- */
-function endGame(k,score,coins,txt){const best=S.best[k],better=k==='pairs'?!best||score<best:score>(best||0);if(better)S.best[k]=score;earn(coins);const p=S.care[cur];if(p&&p.st>0&&!S.paused){p.joy=clamp(p.joy+18);p.en=clamp(p.en-7);p.up=Date.now()+15*MIN}
+function endGame(k,score,coins,txt){coins=Math.max(15,Math.round(coins*3));const best=S.best[k],better=k==='pairs'?!best||score<best:score>(best||0);if(better)S.best[k]=score;earn(coins);const p=S.care[cur];if(p&&p.st>0&&!S.paused){p.joy=clamp(p.joy+18);p.en=clamp(p.en-7);p.up=Date.now()+15*MIN}
   game?.stop?.();game=null;sig='';save();render();tone(YAY);sheet(better?'New best':'Well played',`<p style="font-size:19px">${txt}</p><p>You earned <b>${coins} ${coins===1?'coin':'coins'}</b>${p&&p.st>0&&!S.paused?` and ${esc(p.n)} had fun`:''}.</p><div class="row"><button class="btn" data-a="game:${k}">Play again</button><button class="btn alt" data-a="close">Done</button></div>`)}
 const hero=()=>{const p=S.care.find((q,i)=>i===cur&&q.st>0)||S.care.find(q=>q.st>0)||S.home[0];return p?svg(creature(p.g,p.st,'happy')):svg(creature({b:0,t:8,c:2,e:1,m:1},4,'happy'))};
 const hud=(a,b)=>`<div class="hud"><span id="h1">${a}</span><span id="h2">${b}</span><button class="btn alt" style="min-height:44px;padding:6px 14px" data-a="quit">Stop</button></div>`;
@@ -514,7 +514,7 @@ function gBlocks(){const W=10,HH=18,SH=[[[0,1],[1,1],[2,1],[3,1]],[[1,0],[2,0],[
   const lock=()=>{for(const [a,b] of pc.c){if(pc.y+b<0){over();return}G[pc.y+b][pc.x+a]=pc.k}const full=G.map((row,i)=>row.every(v=>v>=0)?i:-1).filter(i=>i>=0);
     if(full.length){G=G.filter((_,i)=>!full.includes(i));while(G.length<HH)G.unshift(Array(W).fill(-1));lines+=full.length;score+=[0,10,30,50,80][full.length];flash=.25;tone(full.length>1?YAY:[700,880],.07)}else tone([300],.05);
     $('#h1').textContent='Lines '+lines;$('#h2').textContent='Score '+score;spawn()};
-  const over=()=>{if(!live)return;live=false;cancelAnimationFrame(raf);stopPad();removeEventListener('keydown',key);tone(NO);setTimeout(()=>{if(game===g)endGame('blocks',score,Math.max(2,lines*3),`You cleared ${lines} ${lines===1?'row':'rows'}.`)},500)};
+  const over=()=>{if(!live)return;live=false;cancelAnimationFrame(raf);stopPad();removeEventListener('keydown',key);tone(NO);setTimeout(()=>{if(game===g)endGame('blocks',score,Math.max(2,lines*4+Math.round(score/8)),`You cleared ${lines} ${lines===1?'row':'rows'}.`)},500)};
   const act=k=>{if(!live||!pc)return;if(k==='l')move(-1);if(k==='r')move(1);if(k==='t')turn();if(k==='d'&&down())score++;draw()};
   const stopPad=holdPad(document.querySelector('.pad4'),(k,on)=>on&&act(k),['l','r','d']);
   const key=e=>{const m={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'t',ArrowDown:'d'}[e.key];if(m){e.preventDefault();act(m)}if(e.key===' '&&pc){e.preventDefault();while(down()&&live)score+=2;draw()}};addEventListener('keydown',key);
@@ -525,7 +525,7 @@ function gBlocks(){const W=10,HH=18,SH=[[[0,1],[1,1],[2,1],[3,1]],[[1,0],[2,0],[
     G.forEach((row,j)=>row.forEach((v,i)=>{if(v>=0)cell(ox+i*s,oy+j*s,s,COL[v])}));
     if(pc){let gy=pc.y;while(fits(pc.c,pc.x,gy+1))gy++;x.globalAlpha=.25;pc.c.forEach(([a,b])=>gy+b>=0&&cell(ox+(pc.x+a)*s,oy+(gy+b)*s,s,COL[pc.k]));x.globalAlpha=1;pc.c.forEach(([a,b])=>pc.y+b>=0&&cell(ox+(pc.x+a)*s,oy+(pc.y+b)*s,s,COL[pc.k]))}
     if(flash>0){x.fillStyle=`rgba(255,255,255,${flash})`;x.fillRect(ox,oy,s*W,s*HH)}}
-  const loop=t=>{if(!live)return;const dt=Math.min(.1,(t-(prev||t))/1000);prev=t;acc+=dt;flash=Math.max(0,flash-dt);const sp=Math.max(.1,.75-lines*.03);while(acc>sp&&live){acc-=sp;down()}draw();if(live)raf=requestAnimationFrame(loop)};
+  const loop=t=>{if(!live)return;const dt=Math.min(.1,(t-(prev||t))/1000);prev=t;acc+=dt;flash=Math.max(0,flash-dt);const sp=Math.max(.08,.45-lines*.02);while(acc>sp&&live){acc-=sp;down()}draw();if(live)raf=requestAnimationFrame(loop)};
   const g=game={stop(){live=false;cancelAnimationFrame(raf);stopPad();removeEventListener('keydown',key)}};spawn();raf=requestAnimationFrame(loop)}
 
 function gMaze(){const M=['#############','#o....#....o#','#.##.###.##.#','#...........#','#.##.#.#.##.#','#....#.#....#','####.#G#.####','#.....G.....#','####.#.#.####','#....#.#....#','#.##.....##.#','#o.#.###.#.o#','##.#..P..#.##','#....#.#....#','#############'];
@@ -718,8 +718,8 @@ breed(){const [a,b]=sel.map(find);if(!a||!b||kin(a,b)||S.care.length>=MAXCARE||S
 buyegg(f){if(S.paused)return toast('Time is paused. Start it again first');if(S.care.length>=MAXCARE)return toast('You can look after three at a time. Move a grown pet to the planet first');if(spend(60)){addEgg(newGenes(+f));tone(YAY)}},
 buyfood(i){if(spend(FOOD[i].c)){S.food[i]=(S.food[i]||0)+1;tone(POP);toast(FOOD[i].n+' is in your pantry')}},
 dec(i){i=+i;const sw=()=>{const o=[];DEC.forEach((d,j)=>{if(j!==i&&d.s===DEC[i].s&&S.dec[j]===2){S.dec[j]=1;o.push(d.n)}});return o.length?' swapped in for '+o.join(', '):''};if(S.dec[i]===2)S.dec[i]=1;else if(S.dec[i]){const m=sw();S.dec[i]=2;if(m)toast(DEC[i].n+m)}else if(spend(DEC[i].c)){const m=sw();S.dec[i]=2;toast(DEC[i].n+(m||' is in the room'));tone(YAY)}},
-game(k){if(open()){$('#veil').classList.remove('on')}game?.stop?.();tab='play';render();({catch:gCatch,echo:gEcho,pairs:gPairs,pop:gPop,shell:gShell,hop:gHop,blocks:gBlocks,maze:gMaze,jump:gJump,dots:gDots,whack:gWhack,stack:gStack,slice:gSlice,odd:gOdd,fly:gFly})[k]()},
-quit(){game?.stop?.();game=null;sig=''},
+game(k){if(open()){$('#veil').classList.remove('on')}game?.stop?.();gk=k;tab='play';render();({catch:gCatch,echo:gEcho,pairs:gPairs,pop:gPop,shell:gShell,hop:gHop,blocks:gBlocks,maze:gMaze,jump:gJump,dots:gDots,whack:gWhack,stack:gStack,slice:gSlice,odd:gOdd,fly:gFly})[k]()},
+quit(){if(!game)return;const n=parseInt(($('#h1')?.textContent||'').replace(/\D/g,''))||0,pts=['pairs','echo','shell'].includes(gk)?Math.max(0,n-1)*3:n,c=Math.max(8,Math.round(pts*2));game?.stop?.();game=null;sig='';earn(c);save();tone(POP);toast('You stopped early and earned '+c+' coins')},
 pause(){catchUp();S.paused=true;shut();tab='home';if(game)A.quit();toast('Paused. Have a good rest')},resume(){S.paused=false;S.last=Date.now();if(open())shut();toast('Time is moving again')},
 async copy(){const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));try{await navigator.clipboard.writeText(c);toast('Copied. Paste it into Notes to keep it')}catch(e){sheet('Your backup code',`<p>Select all of this and copy it.</p><textarea id="bc" rows="6" readonly>${c}</textarea>`)}},
 restore(){sheet('Use a backup code',`<p>This replaces the game you have now.</p><form data-f="restore" style="display:grid;gap:12px"><textarea id="bc" rows="5" aria-label="Backup code"></textarea><button class="btn">Load this game</button></form>`)},
