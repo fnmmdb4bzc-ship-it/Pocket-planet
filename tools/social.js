@@ -4,7 +4,7 @@ let SB=null,me=null,prof=null,pubSig='';const FR={list:[],gifts:[],visit:null,bo
 try{SB=window.supabase?.createClient(SBURL,SBKEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})||null}catch(e){SB=null}
 const say=(e,d='Something went wrong. Check your connection')=>toast(String(e?.message||d).slice(0,100));
 const UID=/^[0-9a-f-]{36}$/;
-const GN={catch:'Snack Shower',echo:'Groovy Echo',pairs:'Lookalikes',pop:'Bubble Pop',shell:'Where Is It?',hop:'Hop Along',blocks:'Block Drop',maze:'Snack Maze',jump:'Leap Land',dots:'Dot Links',whack:'Peek a Boo',stack:'Stack Up',slice:'Snack Slice',odd:'Odd One Out',fly:'Flutter'};
+const GN={catch:'Snack Shower',echo:'Groovy Echo',pairs:'Lookalikes',pop:'Bubble Pop',shell:'Where Is It?',hop:'Hop Along',blocks:'Block Drop',maze:'Snack Maze',jump:'Leap Land',dots:'Dot Links',whack:'Peek a Boo',stack:'Stack Up',slice:'Snack Slice',odd:'Odd One Out',fly:'Flutter',tidy:'Tidy Up',fit:'Block Fit',match:'Snack Swap',merge:'Snack Merge',spot:'Spot It'};
 const cleanP=p=>({id:UID.test(p.user_id)?p.user_id:'',name:String(p.name||'Friend').slice(0,20),lvl:N(p.planet?.lvl,0,0,LV.length-1)|0,stars:N(p.planet?.stars,0,0,999)|0,
   res:(Array.isArray(p.planet?.res)?p.planet.res:[]).slice(-60).map(r=>({id:String(r?.id).replace(/\W/g,'').slice(0,40),n:String(r?.n||'Pet').slice(0,14),g:normG(r?.g),gen:N(r?.gen,1,1,999)|0})),best:p.best&&typeof p.best==='object'?p.best:{}});
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
