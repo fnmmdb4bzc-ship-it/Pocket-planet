@@ -457,7 +457,7 @@ function vNest(){const A=adults();sel=sel.filter(id=>A.some(p=>p.id===id));const
   if(a&&b){const r=[a,b].find(p=>p.rest>now);msg=kin(a,b)?'These two are close family. Choose a different pair.':r?`${r.n} is resting for another ${dur(r.rest-now)}.`:S.paused?'Time is paused. Start it again first.':S.care.length>=MAXCARE?'Your house is full. Move someone grown to the planet first.':'';ok=!msg}
   const sl=p=>`<div class="slot">${p?art(p,'happy')+esc(p.n):'Choose a pet'}</div>`;
   return `<div class="page"><h2>The Nest</h2><p class="mute">Pick two grown pets. Their egg takes its shape, hat, colours, eyes and markings from either parent, with a small chance of a surprise.</p>
-  <div class="pair">${sl(a)}<div>${HEART}</div>${sl(b)}</div>
+  ${S.care.length>=MAXCARE?`<div class="card" style="background:#fff0bf"><p><b>Your house is full.</b> You can look after ${MAXCARE} pets at a time, so a new egg needs a free spot. Move a grown pet to the planet. It can still be a parent from there.</p><div class="row" style="margin-top:10px">${S.care.filter(q=>q.st===4).map(q=>`<button class="btn alt" data-a="settlenest:${q.id}">Move ${esc(q.n)}</button>`).join('')||'<span class="mute">None of them is grown up yet. Wait for one to grow up first.</span>'}</div></div>`:''}<div class="pair">${sl(a)}<div>${HEART}</div>${sl(b)}</div>
   ${a&&b?`<p style="text-align:center"><b>${love(a,b)}% match.</b> ${esc(msg)||'A better match gives a happier baby.'}</p>`:''}
   <button class="btn" data-a="breed" ${ok?'':'disabled'}>Make an egg</button>
   ${a&&b&&!kin(a,b)?`<h3>Their baby might look like</h3><div class="grid" id="maybe">${maybe(a,b)}</div>`:''}
@@ -880,6 +880,7 @@ toy(i){const p=S.care[cur],t=TOYS[i=+i];if(!p||!t||!S.toys[i])return;shut();if(S
   if(asleep(p)){p.nap=false}if(p.en<t.e+2)return toast(p.n+' is too tired to play. A nap would help');p.joy=clamp(p.joy+t.j);p.en=clamp(p.en-t.e);PT={i,t:Date.now()+3800};tone([523,659,784],.07);act(p,'happy',3800);if(t.a==='wave')fly(BUB,8);else fly(HEART,3)},
 buytoy(i){i=+i;const t=TOYS[i];if(!t||S.toys[i])return;if(spend(t.c)){S.toys[i]=1;tone(YAY);toast(t.n+' is yours. Tap Toys on the Home screen to play')}},
 bg(i){i=+i;if(i<-1||i>=BGS.length)return;if(i>=3&&!S.bgOwn[i]){if(!spend(BGS[i].c))return;S.bgOwn[i]=1;tone(YAY)}S.bg=i;toast(i<0?'The room now matches each pet':BGS[i].n+' is your room now')},
+settlenest(id){A.settle(id);tab='nest';sig=''},
 resetyes(){const o=S.id;S=blank();S.replaces=o;news=[];cur=0;tab='home';sig='';shut()}};
 document.addEventListener('click',e=>{if(!S)return;const pad=e.target.closest('[data-pad]'),cd=e.target.closest('[data-card]');if(pad)return game?.pad?.(+pad.dataset.pad);const cup=e.target.closest('[data-cup]');if(cup)return game?.cup?.(+cup.dataset.cup);if(cd)return game?.card?.(+cd.dataset.card);
   if(e.target.id==='veil')return shut();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const i=b.dataset.a.indexOf(':'),k=i<0?b.dataset.a:b.dataset.a.slice(0,i),v=i<0?undefined:b.dataset.a.slice(i+1);
